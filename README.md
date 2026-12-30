@@ -1,5 +1,8 @@
 # Kinetic — Motion Lab
 
+Can test the prototype version here:
+https://splendid-tarsier-6d94fb.netlify.app
+
 A mobile-first, on-device **motion + object lab**. Point a camera — or load a video clip — at a moving hand, body, pet or vehicle. Kinetic maps frame-to-frame motion as a live heatmap and identifies what is moving with on-device object detection (COCO-SSD: `person`, `car`, `dog`, `bicycle`, `cell phone` and 75 more). Everything runs locally in the browser — no account, no backend, nothing uploaded.
 
 ![stack](https://img.shields.io/badge/stack-zero--dependency%20ES%20modules-C9F65B) ![pwa](https://img.shields.io/badge/PWA-installable%20%2B%20offline-86D7FF)
