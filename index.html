@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kinetic — Motion &amp; object lab</title>
+  <meta name="description" content="Track hand, body and object movement with your camera or a video clip. On-device motion heatmaps plus object labels like car, person and dog — no uploads, no account.">
+  <meta name="theme-color" content="#090A0B">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kinetic">
+  <meta name="format-detection" content="telephone=no">
+  <meta property="og:title" content="Kinetic — Motion &amp; object lab">
+  <meta property="og:description" content="Camera or video tracking with on-device motion heatmaps and object labels. Private, installable, mobile-first.">
+  <meta property="og:type" content="website">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="preload" href="./assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Icon sprite -->
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 5.2v13.6a1 1 0 0 0 1.53.85l10.7-6.8a1 1 0 0 0 0-1.7L9.03 4.35A1 1 0 0 0 7.5 5.2Z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="4.5" width="4.2" height="15" rx="1.4" fill="currentColor"/><rect x="13.3" y="4.5" width="4.2" height="15" rx="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-finish" viewBox="0 0 24 24"><path d="M5 12.5 9.6 17 19 7.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.2A2.2 2.2 0 0 1 6.2 6h2l1-1.8h5.6l1 1.8h2A2.2 2.2 0 0 1 20 8.2v9.1a2.2 2.2 0 0 1-2.2 2.2H6.2A2.2 2.2 0 0 1 4 17.3V8.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="12.6" height="12" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.6 10.4 4.2-2.5a.6.6 0 0 1 .9.5v7.2a.6.6 0 0 1-.9.5l-4.2-2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.6 9.4 3.6 2.6-3.6 2.6V9.4Z" fill="currentColor"/></symbol>
+    <symbol id="i-demo" viewBox="0 0 24 24"><path d="M3 12h3.2l2.2-5.6 4.1 11.2 2.7-7.1 1.5 3.3H21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4.2 12a7.8 7.8 0 1 0 2.3-5.5L4 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 4.8V9h4.2M12 8v4.4l3 1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-guide" viewBox="0 0 24 24"><path d="M4.5 5.3A2.3 2.3 0 0 1 6.8 3h4.7v16.8H6.8a2.3 2.3 0 0 0-2.3 2.2V5.3ZM19.5 5.3A2.3 2.3 0 0 0 17.2 3h-4.7v16.8h4.7a2.3 2.3 0 0 1 2.3 2.2V5.3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15M6.5 13.5 12 19l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.2" width="15" height="10.3" rx="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 10V7.6a3.8 3.8 0 0 1 7.6 0V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15.3" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.8v11.4M7.5 11l4.5 4.5 4.5-4.5M4.5 19.8h15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.2 7V4.6h5.6V7M6.5 7l.9 12.2a1.8 1.8 0 0 0 1.8 1.6h5.6a1.8 1.8 0 0 0 1.8-1.6L17.5 7M10 11v5.8M14 11v5.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4.5 9.2A8 8 0 0 1 19 8l1.3 2M19.5 14.8A8 8 0 0 1 5 16l-1.3-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.5 4.5V10h-5.4M3.5 19.5V14h5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-install" viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v6M9.4 11l2.6 2.6L14.6 11M9.5 18h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.8v5.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="7.7" r="1.15" fill="currentColor"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.8 21.4 20H2.6L12 3.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.4v5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 19 5.8v5.7c0 4.5-2.8 7.8-7 9.6-4.2-1.8-7-5.1-7-9.6V5.8L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.8 11.9 2.2 2.2 4.2-4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 2.8 5 13.4h5.8L10 21.2l8.6-11.1h-6.1l.7-7.3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <div class="app" id="app" data-mode="camera" data-status="idle">
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#track" aria-label="Kinetic Motion Lab — home">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="1" y="1" width="38" height="38" rx="11" fill="#C9F65B"/>
+            <path d="M7.5 21h5l3.2-8 5.4 14.5 3.4-10.5 2.4 4h4.3" fill="none" stroke="#090A0B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="31.2" cy="9.2" r="2.3" fill="#FF8B66"/>
+          </svg>
+          <span class="brand-word">kinetic</span>
+          <span class="brand-sub">MOTION LAB</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Primary">
+          <a class="nav-link is-active" href="#track" data-nav="track" aria-current="page">Track</a>
+          <a class="nav-link" href="#sessions" data-nav="sessions">Sessions <span class="nav-count" id="navSessionCount" hidden>0</span></a>
+          <a class="nav-link" href="#guide" data-nav="guide">Guide</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <button class="install-btn" id="installBtn" type="button" hidden>
+            <svg aria-hidden="true"><use href="#i-install"></use></svg>
+            <span>Install</span>
+          </button>
+          <div class="status-chip" id="statusChip" data-state="idle" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusText">Standby</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ============================== TRACK ============================== -->
+      <section class="view view-track" id="view-track" data-view="track">
+        <div class="container hero">
+          <div class="hero-copy">
+            <p class="kicker reveal"><span class="kicker-dot" aria-hidden="true"></span> On-device vision lab <span class="kicker-rule" aria-hidden="true"></span> No. 01</p>
+            <h1 class="reveal reveal-1">Every move<br>leaves a<br><span class="h1-accent">signal.</span></h1>
+            <p class="lead reveal reveal-2">Point a camera — or load a video — at hands, people and moving objects. Kinetic maps the motion and names what’s moving, right in your browser.</p>
+            <div class="hero-actions reveal reveal-3">
+              <button class="btn btn-primary btn-lg" id="heroStartBtn" type="button">
+                <span class="btn-icon" id="heroStartIcon" aria-hidden="true"><svg><use href="#i-play"></use></svg></span>
+                <span id="heroStartLabel">Start tracking</span>
+              </button>
+              <a class="btn btn-quiet btn-lg" href="#guide">
+                How it works
+                <svg class="btn-trail" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+              </a>
+            </div>
+            <ul class="trust-list reveal reveal-4" aria-label="Privacy and setup">
+              <li><svg aria-hidden="true"><use href="#i-lock"></use></svg> On-device only</li>
+              <li><svg aria-hidden="true"><use href="#i-bolt"></use></svg> No sign-up</li>
+              <li><svg aria-hidden="true"><use href="#i-install"></use></svg> Installable app</li>
+            </ul>
+          </div>
+
+          <div class="hero-visual reveal reveal-2">
+            <div class="stage-card" id="stageCard" role="img" aria-label="Idle signal field. Motion index 0 out of 100.">
+              <canvas id="stageCanvas" aria-hidden="true"></canvas>
+              <div class="stage-top">
+                <span class="stage-label"><i aria-hidden="true"></i> Signal field</span>
+                <span class="stage-mode" id="stageMode">Camera</span>
+              </div>
+              <div class="stage-readout" aria-hidden="true">
+                <span class="readout-label">Motion index</span>
+                <div class="readout-number" id="stageIndex">00</div>
+                <span class="readout-scale" id="readoutScale">Ready / 100</span>
+              </div>
+              <div class="stage-telemetry" aria-hidden="true">
+                <div><span id="telLabel1">Flow Δ</span><strong id="telValue1">--</strong></div>
+                <div><span id="telLabel2">Active cells</span><strong id="telValue2">--</strong></div>
+                <div><span id="telLabel3">Subjects</span><strong id="telValue3">--</strong></div>
+              </div>
+              <span class="stage-corner tl" aria-hidden="true"></span>
+              <span class="stage-corner tr" aria-hidden="true"></span>
+              <span class="stage-corner bl" aria-hidden="true"></span>
+              <span class="stage-corner br" aria-hidden="true"></span>
+            </div>
+            <div class="stage-footnote">
+              <span><i class="foot-dot" aria-hidden="true"></i> Live on-device render</span>
+              <span>60 FPS signal field</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="container console-wrap">
+          <section class="console" id="tracker" aria-labelledby="consoleTitle">
+            <header class="console-head">
+              <div class="console-title">
+                <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span> Control deck</p>
+                <h2 id="consoleTitle">Live session</h2>
+              </div>
+              <div class="mode-control">
+                <span class="mode-caption">Input</span>
+                <div class="segmented" role="group" aria-label="Tracking input">
+                  <button class="mode-btn is-active" type="button" data-mode="camera" aria-pressed="true">
+                    <svg aria-hidden="true"><use href="#i-camera"></use></svg><span>Camera</span>
+                  </button>
+                  <button class="mode-btn" type="button" data-mode="video" aria-pressed="false">
+                    <svg aria-hidden="true"><use href="#i-video"></use></svg><span>Video</span>
+                  </button>
+                  <button class="mode-btn" type="button" data-mode="demo" aria-pressed="false">
+                    <svg aria-hidden="true"><use href="#i-demo"></use></svg><span>Demo</span>
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            <div class="control-row">
+              <div class="control-actions">
+                <button class="btn btn-primary btn-lg" id="toggleBtn" type="button">
+                  <span class="btn-icon" id="toggleIcon" aria-hidden="true"><svg><use href="#i-play"></use></svg></span>
+                  <span id="toggleLabel">Start tracking</span>
+                </button>
+                <button class="btn btn-ghost btn-lg" id="finishBtn" type="button" disabled>
+                  <svg class="btn-icon-svg" aria-hidden="true"><use href="#i-finish"></use></svg>
+                  <span>Finish &amp; save</span>
+                </button>
+              </div>
+              <div class="session-clock" aria-label="Elapsed session time">
+                <span class="clock-label">Session clock</span>
+                <strong id="sessionTimer">00:00</strong>
+              </div>
+            </div>
+
+            <p class="mode-hint" id="modeHint">
+              <svg aria-hidden="true"><use href="#i-info"></use></svg>
+              <span id="modeHintText">Point your camera at hands, people or objects. Motion and labels are computed on-device — nothing is uploaded.</span>
+            </p>
+
+            <div class="notice" id="notice" role="status" aria-live="polite" hidden>
+              <span class="notice-icon" aria-hidden="true"><svg><use href="#i-alert"></use></svg></span>
+              <p id="noticeText"></p>
+              <div class="notice-actions" id="noticeActions"></div>
+            </div>
+
+            <div class="stats-grid" aria-label="Session statistics">
+              <article class="stat-card">
+                <div class="stat-top"><span class="stat-label" id="statAvgLabel">Avg. motion</span><span class="stat-num">01</span></div>
+                <div class="stat-value"><strong id="statAvg">0</strong><span class="stat-unit">/100</span></div>
+                <p class="stat-help" id="statAvgHelp">Time-weighted intensity</p>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span class="stat-label" id="statCatLabel">Categories</span><span class="stat-num">02</span></div>
+                <div class="stat-value"><strong id="statCat">0</strong></div>
+                <p class="stat-help" id="statCatHelp">Labels recognised</p>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span class="stat-label" id="statActiveLabel">Active time</span><span class="stat-num">03</span></div>
+                <div class="stat-value"><strong id="statActive">00:00</strong></div>
+                <p class="stat-help" id="statActiveHelp">Time above active threshold</p>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span class="stat-label" id="statPeakLabel">Peak motion</span><span class="stat-num">04</span></div>
+                <div class="stat-value"><strong id="statPeak">0</strong><span class="stat-unit" id="statPeakUnit">/100</span></div>
+                <p class="stat-help" id="statPeakHelp">Highest motion index</p>
+              </article>
+            </div>
+
+            <div class="insights-grid">
+              <article class="card chart-card">
+                <header class="card-head">
+                  <div>
+                    <p class="eyebrow">Stream</p>
+                    <h3>Motion intensity</h3>
+                  </div>
+                  <div class="chart-legend" aria-hidden="true">
+                    <span><i class="legend-line"></i>Live signal</span>
+                    <span><i class="legend-dash"></i>Active</span>
+                  </div>
+                </header>
+                <div class="chart-wrap">
+                  <canvas id="chartCanvas" aria-hidden="true"></canvas>
+                  <div class="chart-empty" id="chartEmpty">
+                    <span class="empty-pip" aria-hidden="true"></span>
+                    <p id="chartEmptyTitle">Awaiting signal</p>
+                    <small id="chartEmptyText">Start a session to plot your motion.</small>
+                  </div>
+                </div>
+              </article>
+
+              <article class="card field-card" id="fieldCard">
+                <div class="sensor-view camera-view" id="cameraView">
+                  <header class="card-head">
+                    <div>
+                      <p class="eyebrow" id="fieldEyebrow">Camera field</p>
+                      <h3>Scene tracker</h3>
+                    </div>
+                    <div class="field-tools">
+                      <span class="mini-badge" id="detectorBadge" data-state="idle">Model idle</span>
+                      <button class="chip-btn" id="flipCameraBtn" type="button" title="Switch camera">
+                        <svg aria-hidden="true"><use href="#i-flip"></use></svg>
+                        <span id="cameraFacingLabel">Rear</span>
+                      </button>
+                      <button class="chip-btn" id="pickVideoBtn" type="button" title="Choose a video clip" hidden>
+                        <svg aria-hidden="true"><use href="#i-video"></use></svg>
+                        <span id="pickVideoLabel">Choose video</span>
+                      </button>
+                    </div>
+                  </header>
+                  <input type="file" id="videoInput" accept="video/mp4,video/webm,video/quicktime,video/ogg,video/*,.mp4,.m4v,.webm,.mov,.ogv" hidden>
+                  <div class="camera-frame" id="cameraFrame" data-source="camera">
+                    <video id="cameraVideo" playsinline muted aria-label="Camera or video preview"></video>
+                    <canvas id="demoCanvas" class="demo-scene" width="480" height="300" aria-hidden="true" hidden></canvas>
+                    <canvas id="cameraOverlay" class="camera-overlay" aria-hidden="true"></canvas>
+                    <div class="camera-placeholder" id="cameraPlaceholder">
+                      <span class="camera-placeholder-icon"><svg aria-hidden="true"><use id="cameraPlaceholderIcon" href="#i-camera"></use></svg></span>
+                      <p id="cameraPlaceholderTitle">Camera is off</p>
+                      <small id="cameraPlaceholderText">Press Start to open your camera.</small>
+                      <button class="btn btn-small btn-primary camera-placeholder-btn" id="videoChooseBtn" type="button" hidden>Choose a video</button>
+                    </div>
+                    <span class="camera-tag" id="cameraTag">Standby</span>
+                  </div>
+                  <div class="detected-row">
+                    <span class="detected-label">Detected</span>
+                    <div class="detected-chips" id="detectedChips" role="list" aria-live="polite" aria-label="Detected subjects"><span class="detected-empty">No subjects yet</span></div>
+                  </div>
+                  <div class="field-foot">
+                    <p class="camera-hint" id="cameraHint">Object recognition loads only when you start. Video frames stay in this tab.</p>
+                    <button class="retry-link" id="retryDetectorBtn" type="button" hidden>Retry model</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <p class="console-foot">
+              <svg aria-hidden="true"><use href="#i-shield"></use></svg>
+              <span>Nothing leaves this device. Camera frames, uploaded clips and recognition run locally. Labels are estimates for awareness and play — not a medical, security or safety device.</span>
+            </p>
+          </section>
+        </div>
+      </section>
+
+      <!-- ============================== SESSIONS ============================== -->
+      <section class="view view-sessions" id="view-sessions" data-view="sessions" hidden>
+        <div class="container view-inner">
+          <header class="page-head">
+            <div>
+              <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span> Archive <span class="kicker-rule" aria-hidden="true"></span> No. 02</p>
+              <h1>Your sessions.</h1>
+              <p class="lead">Finished sessions live in this browser only. Review your rhythm, compare inputs and detected labels, and export the raw numbers whenever you like.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-small btn-ghost" id="exportCsvBtn" type="button">
+                <svg aria-hidden="true"><use href="#i-download"></use></svg><span>Export CSV</span>
+              </button>
+              <button class="btn btn-small btn-ghost" id="exportJsonBtn" type="button">
+                <svg aria-hidden="true"><use href="#i-download"></use></svg><span>Export JSON</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="overview-panel" id="sessionsOverview" hidden>
+            <div class="overview-cell"><span>Sessions</span><strong id="histSessions">0</strong><small>saved locally</small></div>
+            <div class="overview-cell"><span>Active time</span><strong id="histActive">00:00</strong><small>across all inputs</small></div>
+            <div class="overview-cell"><span>Avg. motion</span><strong><span id="histAvg">0</span><em>/100</em></strong><small>time-weighted mean</small></div>
+            <div class="overview-cell"><span>Best peak</span><strong><span id="histBest">0</span><em>/100</em></strong><small>highest index reached</small></div>
+          </div>
+
+          <div class="sessions-toolbar" id="sessionsToolbar" hidden>
+            <h2>Session log <span class="count-badge" id="sessionCountBadge">0</span></h2>
+            <button class="text-btn" id="clearAllBtn" type="button">Clear all</button>
+          </div>
+
+          <div class="sessions-list" id="sessionsList" aria-live="polite"></div>
+
+          <div class="empty-state" id="sessionsEmpty">
+            <div class="empty-art" aria-hidden="true">
+              <svg viewBox="0 0 280 170" fill="none">
+                <circle cx="140" cy="88" r="68" stroke="rgba(255,255,255,.1)"/>
+                <circle cx="140" cy="88" r="46" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 6"/>
+                <path d="M28 96h58l15-35 27 72 21-53 13 25h90" stroke="#C9F65B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="28" cy="96" r="4" fill="#C9F65B"/>
+                <circle cx="252" cy="96" r="4" fill="#FF8B66"/>
+                <circle cx="140" cy="88" r="5" fill="#F3F1E9"/>
+              </svg>
+            </div>
+            <h2>No saved sessions yet</h2>
+            <p>Run a live session, then hit <strong>Finish &amp; save</strong>. Your sparkline, averages, peaks and labels will collect here.</p>
+            <button class="btn btn-primary" id="sessionsEmptyBtn" type="button">
+              <span class="btn-icon" aria-hidden="true"><svg><use href="#i-arrow-right"></use></svg></span>
+              Open the tracker
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================== GUIDE ============================== -->
+      <section class="view view-guide" id="view-guide" data-view="guide" hidden>
+        <div class="container view-inner">
+          <header class="page-head">
+            <div>
+              <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span> Field notes <span class="kicker-rule" aria-hidden="true"></span> No. 03</p>
+              <h1>Read the signal.</h1>
+              <p class="lead">Three ways to capture motion — live camera, a looping video clip or a synthetic demo scene — with on-device heatmaps and object recognition. Here is how each input works and what the numbers mean.</p>
+            </div>
+          </header>
+
+          <div class="steps-grid">
+            <article class="step-card">
+              <div class="step-top"><span class="step-num">01</span><span class="step-icon"><svg aria-hidden="true"><use href="#i-camera"></use></svg></span></div>
+              <h2>Pick your input</h2>
+              <p><strong>Camera</strong> tracks hands, bodies and objects live. <strong>Video</strong> loops a clip (MP4, WebM or MOV) when there is no camera. <strong>Demo</strong> plays a synthetic street scene with a walker and a car.</p>
+            </article>
+            <article class="step-card">
+              <div class="step-top"><span class="step-num">02</span><span class="step-icon"><svg aria-hidden="true"><use href="#i-play"></use></svg></span></div>
+              <h2>Move through the frame</h2>
+              <p>Tap Start and allow camera access if asked. Wave, walk, roll a ball or pass a toy car in view — or pick a clip where something moves. Keep the camera steady so shake isn’t counted.</p>
+            </article>
+            <article class="step-card">
+              <div class="step-top"><span class="step-num">03</span><span class="step-icon"><svg aria-hidden="true"><use href="#i-history"></use></svg></span></div>
+              <h2>Finish &amp; compare</h2>
+              <p>Tap Finish &amp; save to store the session locally. Open Sessions to review your sparkline, motion averages and recognised categories, then export CSV or JSON for a spreadsheet or notebook.</p>
+            </article>
+          </div>
+
+          <div class="guide-grid">
+            <article class="guide-card glossary-card">
+              <p class="eyebrow">Glossary</p>
+              <h2>What the numbers mean</h2>
+              <dl class="glossary-list">
+                <div>
+                  <dt>Motion index <span>0–100</span></dt>
+                  <dd>Each frame is shrunk to a tiny 96 × 72 luminance grid and compared with the frame before it. Mean absolute change maps through <code>clamp((Δ − 0.008) × 650, 0, 100)</code>, so bigger movement gives a higher index.</dd>
+                </div>
+                <div>
+                  <dt>Active time</dt>
+                  <dd>Only the seconds where the live motion index sits at or above <strong>8 / 100</strong>. The faint dashed line on the live chart marks that threshold.</dd>
+                </div>
+                <div>
+                  <dt>Avg. motion</dt>
+                  <dd>A time-weighted mean of the live index across the whole session, so a long calm stretch counts as much as a short burst.</dd>
+                </div>
+                <div>
+                  <dt>Detected categories</dt>
+                  <dd>Subjects recognised by the on-device object detector (COCO-SSD, SSD Lite MobileNet V2). It knows 80 everyday classes — person, car, bicycle, dog, cell phone and more — and adds a label once a subject is tracked. Demo mode plays simulated <code>person</code> and <code>car</code> labels.</dd>
+                </div>
+                <div>
+                  <dt>Scene tracker <span>heatmap</span></dt>
+                  <dd>The preview is split into a 12 × 9 grid. Cells glow when local frame-to-frame change rises above the threshold, and tracked subjects get labelled boxes: moving subjects use solid brackets, idle ones a dashed outline.</dd>
+                </div>
+                <div>
+                  <dt>Peak motion</dt>
+                  <dd>The highest 0–100 motion index reached during the session.</dd>
+                </div>
+                <div>
+                  <dt>Recognition model</dt>
+                  <dd>TensorFlow.js and COCO-SSD load from a CDN the first time you start a Camera or Video session (about 18 MB, then cached by your browser). If they can’t load, motion tracking keeps running with no labels.</dd>
+                </div>
+              </dl>
+            </article>
+
+            <div class="guide-side">
+              <article class="guide-card faq-card">
+                <p class="eyebrow">Good to know</p>
+                <h2>Questions, answered</h2>
+                <details open>
+                  <summary>Why doesn’t my camera start?<span class="details-plus" aria-hidden="true"></span></summary>
+                  <p>Camera access needs a secure context: an <strong>https://</strong> address or <code>localhost</code>, plus permission in your browser. If access is blocked or there is no camera, switch to <strong>Video</strong> and choose a clip — or explore <strong>Demo</strong>. Video files work even on plain HTTP.</p>
+                </details>
+                <details>
+                  <summary>Can I use a video instead of a camera?<span class="details-plus" aria-hidden="true"></span></summary>
+                  <p>Yes. Choose <strong>Video</strong>, load an MP4, WebM or MOV clip and press Start. The clip loops on this device while the same heatmap and object tracking run on it, so you can analyse a recording of a walker, a passing car or a moving hand without any camera.</p>
+                </details>
+                <details>
+                  <summary>How does it know a car from a person?<span class="details-plus" aria-hidden="true"></span></summary>
+                  <p>When a Camera or Video session starts, the browser downloads TensorFlow.js and the COCO-SSD object detector and runs it locally a few times per second on the current frame. It recognises 80 everyday categories and tracks boxes between frames, highlighting the ones that move. It does not read text or number plates, and small or fast subjects may be missed — lighting and camera angle matter.</p>
+                </details>
+                <details>
+                  <summary>Why does desktop start in Demo?<span class="details-plus" aria-hidden="true"></span></summary>
+                  <p>It lets you explore every control without granting camera access. Demo renders a synthetic street scene with a walker and a passing car using simulated <code>person</code> and <code>car</code> labels. Switch to Camera to use your webcam or to Video to load a clip.</p>
+                </details>
+                <details>
+                  <summary>Is my camera or uploaded video sent anywhere?<span class="details-plus" aria-hidden="true"></span></summary>
+                  <p>No. All motion analysis and object recognition happen inside this browser tab. Frames are drawn to a tiny in-memory canvas and compared on-device; uploaded clips stay on your device as temporary local URLs. Only the public model files are downloaded. There is no backend, analytics or account system, and nothing is recorded.</p>
+                </details>
+                <details>
+                  <summary>Can I use it offline or install it?<span class="details-plus" aria-hidden="true"></span></summary>
+                  <p>Yes. After the first load over HTTPS, the app shell is cached for offline use and can be installed from your browser menu (“Add to Home Screen” on iOS Safari, “Install app” on Chrome). The recognition model is cached once it has loaded; if you are offline before that, motion tracking and Demo still work without labels.</p>
+                </details>
+              </article>
+
+              <article class="guide-card compat-card">
+                <p class="eyebrow">Coverage</p>
+                <h2>Where it runs</h2>
+                <ul class="compat-list">
+                  <li><span class="compat-dot is-lime" aria-hidden="true"></span><div><strong>iPhone &amp; iPad</strong><small>Safari, HTTPS + camera permission, video files</small></div></li>
+                  <li><span class="compat-dot is-sky" aria-hidden="true"></span><div><strong>Android</strong><small>Chrome, Firefox, Edge</small></div></li>
+                  <li><span class="compat-dot is-coral" aria-hidden="true"></span><div><strong>Desktop</strong><small>Demo scene, webcam, video files</small></div></li>
+                  <li><span class="compat-dot is-cream" aria-hidden="true"></span><div><strong>Installable PWA</strong><small>Home-screen app + offline shell</small></div></li>
+                </ul>
+                <button class="btn btn-primary btn-full" id="guideTryBtn" type="button">
+                  <span class="btn-icon" aria-hidden="true"><svg><use href="#i-arrow-right"></use></svg></span>
+                  Open the live tracker
+                </button>
+              </article>
+            </div>
+          </div>
+
+          <p class="guide-disclaimer"><svg aria-hidden="true"><use href="#i-info"></use></svg> Kinetic is a movement-awareness toy and vision demo. Object labels are probabilistic estimates, not a security, safety or medical system.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="1" y="1" width="38" height="38" rx="11" fill="#C9F65B"/>
+            <path d="M7.5 21h5l3.2-8 5.4 14.5 3.4-10.5 2.4 4h4.3" fill="none" stroke="#090A0B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="31.2" cy="9.2" r="2.3" fill="#FF8B66"/>
+          </svg>
+          <div>
+            <strong>kinetic</strong>
+            <span>Turn movement into data.</span>
+          </div>
+        </div>
+        <p class="footer-note">Built for phones and the browsers in your pocket. Everything stays on your device.</p>
+        <div class="footer-meta">
+          <nav class="footer-links" aria-label="Footer">
+            <a href="#track">Track</a>
+            <a href="#sessions">Sessions</a>
+            <a href="#guide">Guide</a>
+          </nav>
+          <span>© <span id="year">2026</span> Kinetic Motion Lab</span>
+        </div>
+      </div>
+    </footer>
+
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <a class="bottom-link is-active" href="#track" data-nav="track" aria-current="page">
+        <svg aria-hidden="true"><use href="#i-camera"></use></svg><span>Track</span>
+      </a>
+      <a class="bottom-link" href="#sessions" data-nav="sessions">
+        <span class="bottom-icon-wrap"><svg aria-hidden="true"><use href="#i-history"></use></svg><i class="bottom-count" id="navSessionCountMobile" hidden>0</i></span><span>Sessions</span>
+      </a>
+      <a class="bottom-link" href="#guide" data-nav="guide">
+        <svg aria-hidden="true"><use href="#i-guide"></use></svg><span>Guide</span>
+      </a>
+    </nav>
+  </div>
+
+  <dialog class="modal" id="confirmDialog" aria-labelledby="dialogTitle" aria-describedby="dialogMessage">
+    <div class="modal-card">
+      <span class="modal-icon" aria-hidden="true"><svg><use href="#i-trash"></use></svg></span>
+      <h2 id="dialogTitle">Delete session?</h2>
+      <p id="dialogMessage">This removes the session from this browser. It can’t be undone.</p>
+      <div class="modal-actions">
+        <button class="btn btn-quiet" id="dialogCancel" type="button">Cancel</button>
+        <button class="btn btn-danger" id="dialogConfirm" type="button">Remove</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal export-modal" id="exportDialog" aria-labelledby="exportTitle" aria-describedby="exportHint">
+    <div class="modal-card">
+      <span class="modal-icon export-icon" aria-hidden="true"><svg><use href="#i-download"></use></svg></span>
+      <h2 id="exportTitle">Export sessions</h2>
+      <p id="exportHint">Downloads are blocked in this preview. Copy the export below, or open the full site to save a file.</p>
+      <textarea class="export-textarea" id="exportTextarea" readonly spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="Exported session data"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-quiet" id="exportClose" type="button">Close</button>
+        <button class="btn btn-quiet" id="exportDownload" type="button">Try download</button>
+        <button class="btn btn-primary" id="exportCopy" type="button">Copy CSV</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript-banner">Kinetic needs JavaScript to analyse camera or video frames and draw the live motion field. Enable JavaScript and reload to use the tracker.</div>
+  </noscript>
+</body>
+</html>
